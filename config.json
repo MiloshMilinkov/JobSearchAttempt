@@ -1,0 +1,207 @@
+{
+  "requestDelayMs": 6000,
+  "maxPagesPerSearch": 3,
+  "maxDetailFetches": 400,
+  "pendingExpiryDays": 21,
+
+  "defaults": {
+    "titles": [],
+    "skills": [],
+    "bonus": [],
+    "skipTitleWords": [],
+    "avoid": [],
+    "levels": ["mid"],
+    "locations": [],
+    "postedWithinDays": 7,
+    "maxResults": 100,
+    "maxMinutes": 20,
+    "minScore": 30,
+    "maxYearsRequired": 5,
+    "languages": ["en"]
+  },
+
+  "weights": {
+    "titleMatch": 35,
+    "skillInTitle": 10,
+    "skillInDescription": 8,
+    "skillsCap": 50,
+    "bonus": 8,
+    "bonusCap": 24,
+    "avoid": -8
+  },
+
+  "jobTitles": [
+    { "group": "Software engineering", "items": ["Software Engineer", "Software Developer", "Full Stack Developer", "Backend Developer", "Frontend Developer", "Web Developer", "Programmer", "Application Developer", "Embedded Software Engineer", "Game Developer"] },
+    { "group": "Backend by technology", "items": [".NET Developer", "C# Developer", "Java Developer", "Python Developer", "Node.js Developer", "Go Developer", "PHP Developer", "Ruby on Rails Developer", "Rust Developer", "Kotlin Developer", "Scala Developer", "C++ Developer"] },
+    { "group": "Frontend by technology", "items": ["React Developer", "Angular Developer", "Vue.js Developer", "TypeScript Developer", "JavaScript Developer", "Svelte Developer", "UI Developer"] },
+    { "group": "Mobile", "items": ["Mobile Developer", "iOS Developer", "Android Developer", "Flutter Developer", "React Native Developer"] },
+    { "group": "Data", "items": ["Data Engineer", "Data Analyst", "Data Scientist", "Analytics Engineer", "BI Developer", "Power BI Developer", "SQL Developer", "ETL Developer", "Database Administrator"] },
+    { "group": "AI and machine learning", "items": ["AI Engineer", "AI Developer", "Machine Learning Engineer", "LLM Engineer", "MLOps Engineer", "Prompt Engineer", "NLP Engineer", "Computer Vision Engineer"] },
+    { "group": "DevOps and cloud", "items": ["DevOps Engineer", "Site Reliability Engineer", "Cloud Engineer", "Platform Engineer", "AWS Engineer", "Azure Engineer", "Kubernetes Engineer", "Infrastructure Engineer", "Release Engineer"] },
+    { "group": "QA and testing", "items": ["QA Engineer", "QA Automation Engineer", "Software Tester", "Manual Tester", "Test Engineer", "SDET", "Performance Tester"] },
+    { "group": "Security", "items": ["Security Engineer", "Application Security Engineer", "Cloud Security Engineer", "Penetration Tester", "SOC Analyst"] },
+    { "group": "IT and support", "items": ["IT Support Specialist", "Helpdesk Technician", "System Administrator", "IT Administrator", "Network Engineer"] },
+    { "group": "Product, design and leadership", "items": ["Product Manager", "Product Owner", "Project Manager", "Scrum Master", "Business Analyst", "UX Designer", "UI/UX Designer", "Technical Lead", "Engineering Manager", "Solutions Architect"] },
+    { "group": "Enterprise platforms", "items": ["Salesforce Developer", "SAP Consultant", "Dynamics 365 Developer", "ServiceNow Developer", "SharePoint Developer", "ERP Consultant"] },
+    { "group": "Other", "items": ["Technical Writer", "Developer Advocate", "Blockchain Developer", "Firmware Engineer"] }
+  ],
+
+  "skills": [
+    { "group": "Languages", "items": [
+      { "label": "C#" }, { "label": "Java", "pattern": "\\bjava\\b(?!\\s*script)" }, { "label": "JavaScript" }, { "label": "TypeScript" },
+      { "label": "Python" }, { "label": "Go", "pattern": "\\bgolang\\b|\\bgo (lang|developer|engineer)\\b" }, { "label": "Rust" }, { "label": "PHP" },
+      { "label": "Ruby" }, { "label": "Kotlin" }, { "label": "Swift" }, { "label": "C++" }, { "label": "Scala" }, { "label": "Dart" }, { "label": "SQL" }
+    ] },
+    { "group": ".NET and Microsoft", "items": [
+      { "label": ".NET", "pattern": "\\.net\\b|\\bdotnet\\b" }, { "label": "ASP.NET Core", "pattern": "asp\\.net" }, { "label": "Entity Framework", "pattern": "entity framework|\\bef core\\b" },
+      { "label": "Blazor" }, { "label": "SQL Server", "pattern": "sql server|\\bmssql\\b|t-sql|\\btsql\\b" }, { "label": "SSIS" }, { "label": "Power BI" },
+      { "label": "Azure" }, { "label": "Dynamics 365", "pattern": "dynamics( 365| crm)?\\b" }
+    ] },
+    { "group": "Frontend", "items": [
+      { "label": "React", "pattern": "\\breact(\\.?js)?\\b(?! native)" }, { "label": "Angular" }, { "label": "Vue", "pattern": "\\bvue(\\.?js)?\\b" }, { "label": "Svelte" },
+      { "label": "Next.js", "pattern": "\\bnext\\.?js\\b" }, { "label": "Nuxt" }, { "label": "HTML and CSS", "pattern": "\\bhtml5?\\b|\\bcss3?\\b" }, { "label": "Tailwind" }
+    ] },
+    { "group": "Backend and APIs", "items": [
+      { "label": "Node.js", "pattern": "\\bnode(\\.?js)?\\b" }, { "label": "Spring", "pattern": "\\bspring( boot)?\\b" }, { "label": "Django" }, { "label": "FastAPI" },
+      { "label": "Laravel" }, { "label": "REST APIs", "pattern": "\\brest(ful)?( apis?)?\\b" }, { "label": "GraphQL" }, { "label": "Microservices", "pattern": "micro-?services?" }, { "label": "gRPC" }
+    ] },
+    { "group": "Databases and data", "items": [
+      { "label": "PostgreSQL", "pattern": "\\bpostgres(ql)?\\b" }, { "label": "MySQL" }, { "label": "MongoDB" }, { "label": "Redis" },
+      { "label": "Stored procedures", "pattern": "stored procedures?" }, { "label": "ETL", "pattern": "\\betl\\b|data pipelines?" }, { "label": "Spark" }, { "label": "Kafka" },
+      { "label": "Snowflake" }, { "label": "Airflow" }, { "label": "dbt" }
+    ] },
+    { "group": "Cloud and DevOps", "items": [
+      { "label": "AWS" }, { "label": "Google Cloud", "pattern": "\\bgcp\\b|google cloud" }, { "label": "Docker" }, { "label": "Kubernetes", "pattern": "kubernetes|\\bk8s\\b" },
+      { "label": "Terraform" }, { "label": "CI/CD", "pattern": "ci/cd|github actions|gitlab ci|jenkins|azure devops" }, { "label": "Linux" }
+    ] },
+    { "group": "Testing", "items": [
+      { "label": "Playwright" }, { "label": "Selenium" }, { "label": "Cypress" },
+      { "label": "Unit testing", "pattern": "unit tests?|unit testing|xunit|nunit|\\bjest\\b|pytest|junit" }, { "label": "Test automation", "pattern": "test automation|automated tests?" }
+    ] },
+    { "group": "AI", "items": [
+      { "label": "AI-assisted development", "pattern": "ai[- ]assisted|ai[- ]powered (development|coding)|copilot|\\bclaude\\b|\\bcursor\\b|chatgpt|\\bcodex\\b|ai coding" },
+      { "label": "LLM / Generative AI", "pattern": "\\bllms?\\b|large language models?|gen(erative)? ?ai|openai|anthropic|prompt engineering|ai agents?|agentic|\\brag\\b" },
+      { "label": "Machine learning", "pattern": "machine learning|\\bml\\b" }, { "label": "PyTorch" }, { "label": "TensorFlow" },
+      { "label": "AI in the product", "pattern": "\\bai\\b|artificial intelligence" }
+    ] },
+    { "group": "Industries and topics", "items": [
+      { "label": "Fintech / finance", "pattern": "fintech|payments?|banking|financial services|accounting|invoic" }, { "label": "Healthcare", "pattern": "health ?care|medical|clinical" },
+      { "label": "E-commerce", "pattern": "e-?commerce|online retail" }, { "label": "Gaming", "pattern": "\\bgam(e|es|ing)\\b" }, { "label": "Insurance" },
+      { "label": "Startup", "pattern": "start-?ups?" }, { "label": "Agile / Scrum", "pattern": "\\bagile\\b|\\bscrum\\b" }
+    ] },
+    { "group": "Enterprise", "items": [
+      { "label": "SAP", "pattern": "\\bsap\\b|\\babap\\b" }, { "label": "Salesforce" }, { "label": "ServiceNow" }, { "label": "SharePoint" }, { "label": "WordPress" }
+    ] }
+  ],
+
+  "presets": [
+    { "id": "programmer", "label": "Programmer (any stack)",
+      "titles": ["Software Engineer", "Software Developer", "Programmer", "Backend Developer", "Full Stack Developer"],
+      "skills": ["REST APIs", "SQL", "Microservices", "Docker", "Unit testing"],
+      "skipTitleWords": ["Manager", "Director", "Recruiter", "Sales", "Support"] },
+    { "id": "dotnet", "label": ".NET",
+      "titles": [".NET Developer", "C# Developer", "Backend Developer", "Full Stack Developer"],
+      "skills": ["C#", ".NET", "ASP.NET Core", "Entity Framework", "SQL Server", "Azure", "REST APIs"],
+      "skipTitleWords": ["Java", "PHP", "Manager", "Director", "Recruiter", "Sales"],
+      "avoid": ["Java", "PHP"] },
+    { "id": "java", "label": "Java",
+      "titles": ["Java Developer", "Kotlin Developer", "Backend Developer"],
+      "skills": ["Java", "Kotlin", "Spring", "PostgreSQL", "Microservices", "Kafka", "REST APIs"],
+      "skipTitleWords": ["PHP", "Manager", "Director", "Recruiter", "Sales"],
+      "avoid": ["PHP"] },
+    { "id": "python", "label": "Python",
+      "titles": ["Python Developer", "Backend Developer"],
+      "skills": ["Python", "Django", "FastAPI", "PostgreSQL", "Docker", "REST APIs"],
+      "skipTitleWords": ["Java", "PHP", "Manager", "Director", "Recruiter", "Sales"] },
+    { "id": "frontend", "label": "Frontend",
+      "titles": ["Frontend Developer", "React Developer", "Angular Developer", "Vue.js Developer", "JavaScript Developer", "TypeScript Developer"],
+      "skills": ["JavaScript", "TypeScript", "React", "Angular", "Vue", "Next.js", "HTML and CSS", "Tailwind"],
+      "skipTitleWords": ["Java", "PHP", "Manager", "Director", "Recruiter", "Sales"] },
+    { "id": "fullstack-js", "label": "Full stack JavaScript",
+      "titles": ["Full Stack Developer", "Node.js Developer", "JavaScript Developer", "TypeScript Developer"],
+      "skills": ["JavaScript", "TypeScript", "Node.js", "React", "Next.js", "PostgreSQL", "MongoDB", "REST APIs"],
+      "skipTitleWords": ["Java", "PHP", "Manager", "Director", "Recruiter", "Sales"] },
+    { "id": "mobile", "label": "Mobile",
+      "titles": ["Mobile Developer", "iOS Developer", "Android Developer", "Flutter Developer", "React Native Developer"],
+      "skills": ["Swift", "Kotlin", "Dart", "TypeScript", "REST APIs"],
+      "skipTitleWords": ["Manager", "Director", "Recruiter", "Sales"] },
+    { "id": "qa", "label": "QA / testing",
+      "titles": ["QA Engineer", "QA Automation Engineer", "Software Tester", "Test Engineer", "SDET", "Manual Tester"],
+      "skills": ["Test automation", "Selenium", "Playwright", "Cypress", "Unit testing", "SQL", "Agile / Scrum"],
+      "skipTitleWords": ["Manager", "Director", "Recruiter", "Sales"] },
+    { "id": "devops", "label": "DevOps / cloud",
+      "titles": ["DevOps Engineer", "Site Reliability Engineer", "Cloud Engineer", "Platform Engineer", "Infrastructure Engineer"],
+      "skills": ["Docker", "Kubernetes", "Terraform", "CI/CD", "Linux", "AWS", "Azure", "Google Cloud"],
+      "skipTitleWords": ["Manager", "Director", "Recruiter", "Sales", "Helpdesk"] },
+    { "id": "data-engineer", "label": "Data engineering",
+      "titles": ["Data Engineer", "Analytics Engineer", "ETL Developer", "SQL Developer"],
+      "skills": ["SQL", "Python", "ETL", "Spark", "Airflow", "dbt", "Snowflake", "Kafka"],
+      "skipTitleWords": ["Manager", "Director", "Recruiter", "Sales"] },
+    { "id": "data-analyst", "label": "Data / BI analyst",
+      "titles": ["Data Analyst", "BI Developer", "Power BI Developer", "Business Analyst"],
+      "skills": ["SQL", "Power BI", "Python", "ETL", "Snowflake"],
+      "skipTitleWords": ["Director", "Recruiter", "Sales"] },
+    { "id": "ai-ml", "label": "AI / machine learning",
+      "titles": ["AI Engineer", "Machine Learning Engineer", "LLM Engineer", "MLOps Engineer", "Data Scientist"],
+      "skills": ["Python", "Machine learning", "LLM / Generative AI", "PyTorch", "TensorFlow", "Docker"],
+      "bonus": ["AI in the product"],
+      "skipTitleWords": ["Manager", "Director", "Recruiter", "Sales"] },
+    { "id": "security", "label": "Security",
+      "titles": ["Security Engineer", "Application Security Engineer", "Cloud Security Engineer", "Penetration Tester", "SOC Analyst"],
+      "skills": ["Linux", "Python", "AWS", "Azure", "Docker"],
+      "skipTitleWords": ["Manager", "Director", "Recruiter", "Sales"] },
+    { "id": "it-support", "label": "IT support / sysadmin",
+      "titles": ["IT Support Specialist", "Helpdesk Technician", "System Administrator", "IT Administrator", "Network Engineer"],
+      "skills": ["Linux", "Azure", "SQL"],
+      "skipTitleWords": ["Developer", "Director", "Recruiter", "Sales"] },
+    { "id": "product", "label": "Product / project",
+      "titles": ["Product Manager", "Product Owner", "Project Manager", "Scrum Master", "Business Analyst"],
+      "skills": ["Agile / Scrum", "SQL"],
+      "skipTitleWords": ["Developer", "Recruiter", "Sales", "Director"] }
+  ],
+
+  "skipWordSuggestions": [
+    "Java", "PHP", "Python", "Golang", "Ruby", "C++", "iOS", "Android", "Flutter", "SAP", "Salesforce", "Oracle", "WordPress",
+    "QA", "Tester", "DevOps", "Support", "Helpdesk", "Analyst", "Administrator", "Consultant", "Designer",
+    "Manager", "Director", "Head", "Recruiter", "Sales", "Marketing", "Teacher"
+  ],
+
+  "locationSuggestions": [
+    "Worldwide", "European Union", "EMEA", "United States", "Canada", "United Kingdom", "Ireland", "Germany", "Netherlands", "Belgium",
+    "France", "Spain", "Portugal", "Italy", "Austria", "Switzerland", "Sweden", "Denmark", "Norway", "Finland", "Poland", "Czechia",
+    "Hungary", "Romania", "Bulgaria", "Greece", "Croatia", "Slovenia", "Serbia", "Bosnia and Herzegovina", "North Macedonia",
+    "Montenegro", "Turkey", "United Arab Emirates", "India", "Singapore", "Australia", "New Zealand",
+    "London, United Kingdom", "Berlin, Germany", "Munich, Germany", "Amsterdam, Netherlands", "Dublin, Ireland", "Paris, France",
+    "Madrid, Spain", "Barcelona, Spain", "Lisbon, Portugal", "Warsaw, Poland", "Prague, Czechia", "Vienna, Austria", "Zurich, Switzerland",
+    "Stockholm, Sweden", "Copenhagen, Denmark", "Budapest, Hungary", "Bucharest, Romania", "Sofia, Bulgaria", "Zagreb, Croatia",
+    "Belgrade, Serbia", "Novi Sad, Serbia", "New York, United States", "San Francisco, United States", "Toronto, Canada"
+  ],
+
+  "levels": [
+    { "id": "junior", "label": "Junior", "linkedin": "1,2", "labels": ["Internship", "Entry level"], "pattern": "\\b(junior|jr\\.?|intern|internship|trainee|student|graduate|entry[- ]level)\\b" },
+    { "id": "mid", "label": "Mid / medior", "linkedin": "2,3,4", "labels": ["Associate", "Mid-Senior level"], "pattern": "\\b(medior|mid|mid[- ]level|intermediate)\\b" },
+    { "id": "senior", "label": "Senior", "linkedin": "4", "labels": ["Mid-Senior level"], "pattern": "\\b(senior|sr\\.?|lead|principal|staff|architect)\\b" }
+  ],
+  "alwaysRejectSeniority": ["Director", "Executive"],
+
+  "languages": [
+    { "id": "en", "label": "English" },
+    { "id": "sr", "label": "Serbian" },
+    { "id": "de", "label": "German" },
+    { "id": "fr", "label": "French" },
+    { "id": "nl", "label": "Dutch" },
+    { "id": "pl", "label": "Polish" },
+    { "id": "pt", "label": "Portuguese" },
+    { "id": "es", "label": "Spanish" },
+    { "id": "it", "label": "Italian" }
+  ],
+
+  "residencyPatterns": [
+    "\\beu (citizen|citizenship|passport|national)",
+    "right to work in",
+    "work (permit|authori[sz]ation)",
+    "(no|not offer|unable to (offer|provide)) (visa )?sponsorship",
+    "must (be|reside|live) (based |located )?in",
+    "(resident|residency|residing) in"
+  ]
+}

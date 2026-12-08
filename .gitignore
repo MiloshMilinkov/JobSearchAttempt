@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.env*
+!.env.example
+.dev.vars
+*.pem
+*.key
+*.p12
+credentials*.json
+service-account*.json
+
+# Personal search data and results stay on this machine
+data/
+JobSearchResult/
+
+# Built app
+build/
+JobSearch.exe

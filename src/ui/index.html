@@ -1,0 +1,606 @@
+<!doctype html>
+<!--
+  JobSearchAttempt
+  Copyright (c) 2026 Miloš Milinkov. All rights reserved.
+  Proprietary, free for personal use. See the LICENSE file.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Search</title>
+<style>
+  :root {
+    --bg: #f4f2ee; --panel: #ffffff; --ink: #1d1f22; --muted: #6a6f76; --line: #e3e0da;
+    --accent: #0f6e63; --accent-soft: #dcefeb; --warn: #a15c00; --warn-soft: #fbeedc;
+    --bad: #b3261e; --bad-soft: #fbe4e2; --good: #1b7a3d; --chip: #f1efea;
+    --c1: #0f6e63; --c2: #c46a2b; --c3: #5b5bd6; --c4: #b0407a; --c5: #2f7fb5; --c6: #7a8a20;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141618; --panel: #1d2023; --ink: #e9e7e3; --muted: #9aa0a6; --line: #2e3236;
+      --accent: #4fc1b0; --accent-soft: #1d3632; --warn: #f0b060; --warn-soft: #3a2c18;
+      --bad: #ff8a80; --bad-soft: #3a1d1b; --good: #6fd08f; --chip: #262a2e;
+      --c1: #4fc1b0; --c2: #ec9a5c; --c3: #9a9cf5; --c4: #e07ab0; --c5: #6ab4e8; --c6: #c2d160;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  header { display: flex; align-items: center; gap: 14px; padding: 18px 24px 6px; }
+  header h1 { font: 600 22px/1.1 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; margin: 0; letter-spacing: -.01em; }
+  header p { margin: 2px 0 0; color: var(--muted); }
+  .pill { margin-left: auto; padding: 4px 12px; border-radius: 999px; font-weight: 600; font-size: 12px; background: var(--chip); color: var(--muted); }
+  .pill.running { background: var(--accent-soft); color: var(--accent); }
+  .pill.running::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin-right: 6px; animation: pulse 1.2s infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+  main { display: grid; grid-template-columns: minmax(440px, 1fr) minmax(440px, 1.1fr); gap: 18px; padding: 12px 24px 24px; align-items: start; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+  section.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+  .card + .card { margin-top: 18px; }
+  .sticky { position: sticky; top: 12px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 4px; font-weight: 600; }
+  h3 { font-size: 13px; margin: 14px 0 6px; font-weight: 600; }
+  .block + .block { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .hint { color: var(--muted); font-size: 12px; margin: 2px 0 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips:empty { display: none; }
+  .tag { display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px 4px 11px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .tag.avoid { background: var(--bad-soft); color: var(--bad); }
+  .tag.bonus { background: var(--warn-soft); color: var(--warn); }
+  .tag button { border: 0; background: none; color: inherit; padding: 0 4px; font-size: 15px; line-height: 1; cursor: pointer; border-radius: 50%; }
+  .tag button:hover { background: rgba(0,0,0,.08); }
+  .adder { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .adder select { flex: 1 1 210px; min-width: 0; }
+  .adder input { flex: 1 1 160px; min-width: 0; }
+  .toggle { position: relative; }
+  .toggle input { position: absolute; opacity: 0; pointer-events: none; }
+  .toggle span { display: inline-block; padding: 5px 12px; border-radius: 999px; background: var(--chip); border: 1px solid transparent; cursor: pointer; user-select: none; }
+  .toggle input:checked + span { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .toggle input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .toggle.small span { padding: 2px 9px; font-size: 12px; }
+  input[type=text], input[type=number], select { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+  input[type=number] { width: 84px; }
+  input[type=range] { accent-color: var(--accent); }
+  .loc { padding: 10px 0; }
+  .loc + .loc { border-top: 1px dashed var(--line); }
+  .loc .top { display: flex; align-items: center; gap: 8px; }
+  .loc .name { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .loc .row { display: flex; align-items: center; gap: 8px; margin: 6px 0 0 22px; flex-wrap: wrap; }
+  .loc .row input[type=range] { flex: 1; min-width: 120px; }
+  .loc output { width: 110px; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; }
+  .loc.off .name, .loc.off .row { opacity: .4; }
+  .loc label.check { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+  .dot { width: 12px; height: 12px; border-radius: 4px; flex: none; }
+  .stack { display: flex; height: 10px; border-radius: 6px; overflow: hidden; background: var(--chip); margin-top: 10px; }
+  .stack:empty { display: none; }
+  .x { border: 0; background: none; color: var(--muted); font-size: 18px; cursor: pointer; padding: 0 6px; border-radius: 6px; }
+  .x:hover { color: var(--bad); background: var(--bad-soft); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; }
+  .grid2 label { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 12px; }
+  .grid2 label > :last-child { color: var(--ink); font-size: 14px; }
+  .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  button { font: inherit; font-weight: 600; border-radius: 10px; border: 1px solid var(--line); background: var(--chip); color: var(--ink); padding: 8px 14px; cursor: pointer; }
+  button:hover:not(:disabled) { filter: brightness(.97); }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; padding: 11px 26px; font-size: 15px; }
+  @media (prefers-color-scheme: dark) { button.primary { color: #0d1a18; } }
+  button.danger { color: var(--bad); }
+  button.link { background: none; border: none; padding: 0; color: var(--accent); font-weight: 600; text-align: left; }
+  .problem { margin-top: 10px; padding: 8px 12px; border-radius: 8px; background: var(--warn-soft); color: var(--warn); font-weight: 600; }
+  .problem:empty { display: none; }
+  .plan { color: var(--muted); font-size: 12px; margin-top: 8px; }
+  .bar { height: 8px; border-radius: 6px; background: var(--chip); overflow: hidden; margin: 14px 0 6px; }
+  .bar div { height: 100%; width: 0; background: var(--accent); transition: width .4s; }
+  .barlabels { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+  .tile { background: var(--bg); border-radius: 10px; padding: 10px 12px; }
+  .tile b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+  .tile span { color: var(--muted); font-size: 12px; }
+  .now { margin-top: 12px; color: var(--muted); min-height: 1.45em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .banner { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--accent-soft); display: none; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .banner.show { display: flex; }
+  .banner .text { flex: 1; min-width: 220px; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: -4px 0 10px; }
+  .tabs button { background: none; border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 8px 12px; color: var(--muted); }
+  .tabs button.on { color: var(--ink); border-bottom-color: var(--accent); }
+  .tabs .count { font-weight: 400; color: var(--muted); }
+  .list { max-height: 460px; overflow: auto; }
+  .job { display: grid; grid-template-columns: 44px 1fr; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+  .score { font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; border-radius: 8px; padding: 4px 0; background: var(--accent-soft); color: var(--accent); height: fit-content; }
+  .job.rejected .score { background: var(--chip); color: var(--muted); }
+  .job .meta { color: var(--muted); font-size: 12px; }
+  .job .tags { font-size: 12px; margin-top: 3px; }
+  .job .tags em { font-style: normal; color: var(--warn); }
+  .log { font: 12px/1.6 "Cascadia Mono", Consolas, monospace; }
+  .log div { padding: 1px 0; border-bottom: 1px dotted var(--line); }
+  .log .warn { color: var(--warn); }
+  .log .error { color: var(--bad); }
+  .empty { color: var(--muted); padding: 20px 0; text-align: center; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  fieldset:disabled { opacity: .7; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; }
+  .presets button { padding: 5px 12px; font-size: 13px; border-radius: 999px; }
+  .presets button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .help { margin-left: 12px; }
+  dialog { width: min(580px, calc(100vw - 32px)); max-width: none; max-height: calc(100vh - 32px); overflow: auto;border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--ink); padding: 22px 26px; }
+  dialog::backdrop { background: rgba(0, 0, 0, .45); }
+  dialog .title { font: 600 20px/1.2 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; margin: 0 0 6px; }
+  dialog ul { padding-left: 18px; margin: 10px 0 0; }
+  dialog li + li { margin-top: 8px; }
+  dialog .actions { justify-content: flex-end; margin-top: 18px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Job Search</h1>
+    <p>Finds LinkedIn Easy Apply jobs that fit you. Each run lists only jobs you haven't seen.</p>
+  </div>
+  <span class="pill" id="status">Idle</span>
+  <button type="button" class="link help" id="howBtn">How it works</button>
+</header>
+
+<main>
+  <div>
+    <fieldset id="form">
+      <section class="card">
+        <div class="block">
+          <h2>1 · Job titles to search for</h2>
+          <div id="presetBox">
+            <p class="hint">Start from a preset: it fills sections 1–3 with typical choices for that kind of job. Change anything afterwards.</p>
+            <div class="presets" id="presets"></div>
+          </div>
+          <p class="hint">Pick from the list or type your own. Each title is one LinkedIn search in every location.</p>
+          <div id="p-titles"></div>
+        </div>
+        <div class="block">
+          <h2>2 · What you bring</h2>
+          <h3>Your skills</h3>
+          <p class="hint">Each one a job mentions raises its score.</p>
+          <div id="p-skills"></div>
+          <h3>Nice to have</h3>
+          <p class="hint">Topics you'd like (an industry, AI tools…). They raise the score a little.</p>
+          <div id="p-bonus"></div>
+        </div>
+        <div class="block">
+          <h2>3 · What to leave out</h2>
+          <h3>Skip jobs whose title contains</h3>
+          <p class="hint">These jobs are dropped before they are even opened.</p>
+          <div id="p-skipTitleWords"></div>
+          <h3>Lower the score when the description mentions</h3>
+          <div id="p-avoid"></div>
+        </div>
+        <div class="block">
+          <h2>4 · Seniority</h2>
+          <p class="hint">Titles that name another level are skipped. A title like “Medior” counts even if LinkedIn labels the job differently.</p>
+          <div class="chips" id="levels"></div>
+        </div>
+        <div class="block">
+          <h2>5 · Locations</h2>
+          <p class="hint">A city, country or region as you'd type it on LinkedIn. The share splits the search time and the result list between locations.</p>
+          <div id="locations"></div>
+          <div class="stack" id="stack"></div>
+          <div class="adder">
+            <input type="text" id="locInput" list="locList" placeholder="e.g. Berlin, Germany or European Union" maxlength="80">
+            <datalist id="locList"></datalist>
+            <button type="button" id="locAdd">Add location</button>
+          </div>
+        </div>
+        <div class="block">
+          <h2>6 · Limits</h2>
+          <div class="grid2" style="margin-top:10px">
+            <label>Posted within
+              <select id="posted"><option value="1">Last 24 hours</option><option value="7">Last week</option><option value="30">Last month</option></select>
+            </label>
+            <label>Max jobs in the file <input type="number" id="maxResults" min="1" max="500"></label>
+            <label>Time limit (minutes) <input type="number" id="maxMinutes" min="1" max="600"></label>
+            <label>Max years of experience asked <input type="number" id="maxYears" min="1" max="30"></label>
+            <label>Minimum match score <span><input type="range" id="minScore" min="0" max="100" step="5" style="width:150px"> <output id="minScoreOut"></output></span></label>
+          </div>
+          <h3>Job post language</h3>
+          <div class="chips" id="languages"></div>
+        </div>
+        <div class="block actions">
+          <button id="reset" type="button">Clear all choices</button>
+          <span class="hint" id="saved" style="margin:0"></span>
+        </div>
+      </section>
+    </fieldset>
+  </div>
+
+  <div class="sticky">
+    <section class="card">
+      <div class="actions">
+        <button class="primary" id="start" type="button">Start search</button>
+        <button class="danger" id="stop" type="button" disabled>Stop and save</button>
+      </div>
+      <div class="problem" id="problem" role="alert"></div>
+      <div class="plan" id="plan"></div>
+      <div class="bar"><div id="bar"></div></div>
+      <div class="barlabels"><span id="elapsed">Not started</span><span id="searches"></span></div>
+      <div class="tiles">
+        <div class="tile"><b id="tMatches">0</b><span>good matches</span></div>
+        <div class="tile"><b id="tRejected">0</b><span>read, not a fit</span></div>
+        <div class="tile"><b id="tSkipped">0</b><span>skipped by title</span></div>
+        <div class="tile"><b id="tRequests">0</b><span>requests</span></div>
+        <div class="tile"><b id="tBlocked">0</b><span>blocked by LinkedIn</span></div>
+        <div class="tile"><b id="tPace">–</b><span>seconds between requests</span></div>
+      </div>
+      <div class="now" id="now"></div>
+      <div class="banner" id="banner">
+        <span class="text" id="bannerText"></span>
+        <button type="button" id="openFile">Open file</button>
+        <button type="button" id="openFolder">Show in folder</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="tabs">
+        <button type="button" class="on" data-tab="matches">Matches <span class="count" id="cMatches"></span></button>
+        <button type="button" data-tab="rejected">Not a fit <span class="count" id="cRejected"></span></button>
+        <button type="button" data-tab="log">Activity</button>
+      </div>
+      <div class="list" id="matches"><div class="empty">Matches appear here as they are found.</div></div>
+      <div class="list" id="rejected" hidden><div class="empty">Jobs read but rejected appear here, with the reason.</div></div>
+      <div class="list log" id="log" hidden></div>
+    </section>
+  </div>
+</main>
+
+<dialog id="intro" aria-labelledby="introTitle">
+  <p class="title" id="introTitle">Before you start</p>
+  <p class="hint" style="margin:0">A few things worth knowing about how this app works.</p>
+  <ul>
+    <li><b>What it does.</b> It searches LinkedIn's public job pages for <b>Easy Apply</b> jobs that match your choices, reads each one and scores it. You don't sign in to LinkedIn, and the app never applies or sends anything for you.</li>
+    <li><b>It is slow on purpose.</b> LinkedIn lets tools like this make only a few requests a minute. The app waits a few seconds between requests and slows down by itself when LinkedIn pushes back, so the "blocked by LinkedIn" counter going up now and then is normal. Expect a run to take 10–30 minutes.</li>
+    <li><b>You stay in control.</b> The time limit (section 6) ends a run, and <b>Stop and save</b> ends it any time. Either way, the jobs found so far are saved.</li>
+    <li><b>Results.</b> Each run writes a dated file in the <b>JobSearchResult</b> folder next to the app, with only jobs you haven't seen before. Mark the ones you apply to as <code>[x]</code> and they are skipped from then on.</li>
+    <li><b>Your data stays here.</b> Your choices and history are kept in the <b>data</b> folder next to the app. Nothing is sent anywhere except the searches to LinkedIn.</li>
+    <li><b>Getting started.</b> Pick a preset in section 1 (or your own job titles), add at least one location in section 5, then press <b>Start search</b>.</li>
+  </ul>
+  <div class="actions"><button type="button" class="primary" id="introOk">Got it</button></div>
+</dialog>
+
+<script>
+const TOKEN = '__TOKEN__'
+const COLORS = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)']
+const WP = [['onsite', 'On-site'], ['hybrid', 'Hybrid'], ['remote', 'Remote']]
+const $ = (id) => document.getElementById(id)
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e }
+
+let catalog, settings, running = false, lastStats
+
+async function api(method, path, body) {
+  const res = await fetch(path, { method, headers: { 'x-token': TOKEN, 'content-type': 'application/json' }, body: body && JSON.stringify(body) })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.error || res.statusText)
+  return data
+}
+
+// ---------- pickers: a dropdown of suggestions plus free text ----------
+
+const PICKERS = {
+  titles: { groups: () => catalog.jobTitles, placeholder: 'Or type a job title', style: '' },
+  skills: { groups: () => catalog.skills, placeholder: 'Or type a skill', style: '' },
+  bonus: { groups: () => catalog.skills, placeholder: 'Or type a topic', style: 'bonus' },
+  skipTitleWords: { groups: () => [{ group: 'Common', items: catalog.skipWordSuggestions }], placeholder: 'Or type a word', style: 'avoid' },
+  avoid: { groups: () => catalog.skills, placeholder: 'Or type a topic', style: 'avoid' },
+}
+
+function addTo(key, value) {
+  const v = value.replace(/\s+/g, ' ').trim()
+  if (!v || settings[key].some((x) => x.toLowerCase() === v.toLowerCase())) return
+  settings[key].push(v)
+  renderPicker(key)
+  changed()
+}
+
+function renderPicker(key) {
+  const cfg = PICKERS[key]
+  const chosen = new Set(settings[key].map((x) => x.toLowerCase()))
+  const chips = el('div', { className: 'chips' }, ...settings[key].map((v) => {
+    const x = el('button', { type: 'button', textContent: '×', title: 'Remove ' + v, ariaLabel: 'Remove ' + v })
+    x.addEventListener('click', () => { settings[key] = settings[key].filter((s) => s !== v); renderPicker(key); changed() })
+    return el('span', { className: 'tag ' + cfg.style }, v, x)
+  }))
+  const select = el('select', { ariaLabel: 'Add from list' }, el('option', { value: '', textContent: 'Add from the list…' }),
+    ...cfg.groups().map((g) => el('optgroup', { label: g.group }, ...g.items.map((item) =>
+      el('option', { value: item, textContent: item, disabled: chosen.has(item.toLowerCase()) })))))
+  select.addEventListener('change', () => { if (select.value) addTo(key, select.value) })
+  const input = el('input', { type: 'text', placeholder: cfg.placeholder, maxLength: 80 })
+  const add = el('button', { type: 'button', textContent: 'Add' })
+  const addTyped = () => { addTo(key, input.value); }
+  add.addEventListener('click', addTyped)
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addTyped() } })
+  $('p-' + key).replaceChildren(chips, el('div', { className: 'adder' }, select, input, add))
+}
+
+// ---------- locations ----------
+
+function renderLocations() {
+  $('locations').replaceChildren(...settings.locations.map((loc, i) => {
+    const on = el('input', { type: 'checkbox', checked: loc.enabled, ariaLabel: 'Search ' + loc.name })
+    on.addEventListener('change', () => { loc.enabled = on.checked; renderLocations(); changed() })
+    const remove = el('button', { type: 'button', className: 'x', textContent: '×', title: 'Remove ' + loc.name, ariaLabel: 'Remove ' + loc.name })
+    remove.addEventListener('click', () => { settings.locations.splice(i, 1); renderLocations(); changed() })
+    const wps = el('div', { className: 'chips' }, ...WP.map(([id, label]) => {
+      const input = el('input', { type: 'checkbox', checked: loc.workplaces.includes(id) })
+      input.addEventListener('change', () => {
+        loc.workplaces = WP.map(([w]) => w).filter((w) => (w === id ? input.checked : loc.workplaces.includes(w)))
+        if (!loc.workplaces.length) { loc.workplaces = [id]; input.checked = true }
+        changed()
+      })
+      return el('label', { className: 'toggle small' }, input, el('span', { textContent: label }))
+    }))
+    const range = el('input', { type: 'range', min: 0, max: 100, step: 5, value: loc.share, ariaLabel: loc.name + ' share' })
+    range.addEventListener('input', () => { loc.share = Number(range.value); renderShares(); changed() })
+    const flag = el('input', { type: 'checkbox', checked: loc.flagResidency })
+    flag.addEventListener('change', () => { loc.flagResidency = flag.checked; changed() })
+    return el('div', { className: 'loc' + (loc.enabled ? '' : ' off') },
+      el('div', { className: 'top' }, on, el('span', { className: 'dot', style: 'background:' + COLORS[i % COLORS.length] }), el('span', { className: 'name', textContent: loc.name }), remove),
+      el('div', { className: 'row' }, wps),
+      el('div', { className: 'row' }, range, el('output', { id: 'share-' + i })),
+      el('div', { className: 'row' }, el('label', { className: 'check' }, flag, 'Flag jobs that need local residency or a work permit')))
+  }))
+  renderShares()
+}
+
+function addLocation() {
+  const name = $('locInput').value.replace(/\s+/g, ' ').trim()
+  if (!name || settings.locations.some((l) => l.name.toLowerCase() === name.toLowerCase())) return
+  if (settings.locations.length >= 12) { $('problem').textContent = 'Up to 12 locations.'; return }
+  settings.locations.push({ name, enabled: true, share: 50, workplaces: ['onsite', 'hybrid', 'remote'], flagResidency: false })
+  $('locInput').value = ''
+  renderLocations()
+  changed()
+}
+$('locAdd').addEventListener('click', addLocation)
+$('locInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addLocation() } })
+
+/** Shows each location's real share (shares are relative) and how many result slots it gets. */
+function renderShares() {
+  const total = settings.locations.reduce((s, l) => s + (l.enabled ? l.share : 0), 0)
+  $('stack').replaceChildren(...settings.locations.map((l, i) => ({ l, i })).filter(({ l }) => l.enabled && l.share > 0).map(({ l, i }) =>
+    el('div', { style: `width:${(l.share / total) * 100}%;background:${COLORS[i % COLORS.length]}`, title: l.name })))
+  settings.locations.forEach((l, i) => {
+    const pct = l.enabled && total ? Math.round((l.share / total) * 100) : 0
+    const out = $('share-' + i)
+    if (out) out.textContent = l.enabled ? `${pct}% · ~${Math.round((pct / 100) * settings.maxResults)} jobs` : 'off'
+  })
+}
+
+// ---------- the rest of the form ----------
+
+function toggle(name, value, label, checked) {
+  const input = el('input', { type: 'checkbox', name, value, checked })
+  input.addEventListener('change', () => { readSimple(); changed() })
+  return el('label', { className: 'toggle' }, input, el('span', { textContent: label }))
+}
+
+// ---------- presets ----------
+
+const PRESET_KEYS = ['titles', 'skills', 'bonus', 'skipTitleWords', 'avoid']
+
+function renderPresets() {
+  $('presetBox').hidden = !catalog.presets.length
+  $('presets').replaceChildren(...catalog.presets.map((p) => {
+    const b = el('button', { type: 'button', textContent: p.label })
+    b.addEventListener('click', () => applyPreset(p))
+    return b
+  }))
+}
+
+function applyPreset(p) {
+  const hasChoices = PRESET_KEYS.some((k) => settings[k].length)
+  if (hasChoices && !confirm(`Replace your job titles, skills and words to leave out with the “${p.label}” preset?`)) return
+  for (const k of PRESET_KEYS) settings[k] = [...(p[k] || [])]
+  for (const k of PRESET_KEYS) renderPicker(k)
+  changed()
+}
+
+function renderForm() {
+  renderPresets()
+  for (const key of Object.keys(PICKERS)) renderPicker(key)
+  $('levels').replaceChildren(...catalog.levels.map((l) => toggle('level', l.id, l.label, settings.levels.includes(l.id))))
+  $('languages').replaceChildren(...catalog.languages.map((l) => toggle('lang', l.id, l.label, settings.languages.includes(l.id))))
+  $('locList').replaceChildren(...catalog.locationSuggestions.map((v) => el('option', { value: v })))
+  $('posted').value = settings.postedWithinDays
+  $('maxResults').value = settings.maxResults
+  $('maxMinutes').value = settings.maxMinutes
+  $('maxYears').value = settings.maxYearsRequired
+  $('minScore').value = settings.minScore
+  renderLocations()
+  renderSimple()
+}
+
+function readSimple() {
+  const checked = (name) => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map((i) => i.value)
+  settings.levels = checked('level')
+  settings.languages = checked('lang')
+  settings.postedWithinDays = Number($('posted').value)
+  settings.maxResults = Number($('maxResults').value) || 1
+  settings.maxMinutes = Number($('maxMinutes').value) || 1
+  settings.maxYearsRequired = Number($('maxYears').value) || 1
+  settings.minScore = Number($('minScore').value)
+  renderSimple()
+}
+function renderSimple() {
+  $('minScoreOut').textContent = settings.minScore
+  const senior = settings.levels.includes('senior')
+  $('maxYears').disabled = senior
+  $('maxYears').title = senior ? 'Not used while Senior is selected' : ''
+  renderShares()
+}
+for (const id of ['posted', 'maxResults', 'maxMinutes', 'maxYears', 'minScore']) $(id).addEventListener('input', () => { readSimple(); changed() })
+
+function renderPlan() {
+  const active = settings.locations.filter((l) => l.enabled && l.share > 0).length
+  const n = settings.titles.length * active
+  $('plan').textContent = n ? `${settings.titles.length} job titles × ${active} locations = ${n} searches (more pages follow if time allows). Stops after ${settings.maxMinutes} min.` : ''
+}
+
+let saveTimer
+function changed() {
+  renderPlan()
+  clearTimeout(saveTimer)
+  saveTimer = setTimeout(save, 400)
+}
+async function save() {
+  clearTimeout(saveTimer)
+  try {
+    // Keep the local object: the rows' handlers hold references into it.
+    const { problem } = await api('PUT', '/api/settings', settings)
+    $('problem').textContent = problem || ''
+    $('saved').textContent = 'Saved'
+    setTimeout(() => ($('saved').textContent = ''), 1500)
+    return !problem
+  } catch (e) { $('problem').textContent = e.message; return false }
+}
+$('reset').addEventListener('click', () => {
+  if (!confirm('Clear all your choices?')) return
+  settings = structuredClone(catalog.defaults)
+  renderForm()
+  changed()
+})
+
+// ---------- run ----------
+
+$('start').addEventListener('click', async () => {
+  if (!(await save())) return
+  resetRunView()
+  try { await api('POST', '/api/start') } catch (e) { $('problem').textContent = e.message }
+})
+$('stop').addEventListener('click', async () => {
+  $('stop').disabled = true
+  $('now').textContent = 'Stopping, writing the file…'
+  await api('POST', '/api/stop').catch((e) => ($('problem').textContent = e.message))
+})
+$('openFile').addEventListener('click', () => api('POST', '/api/open', { target: 'file' }))
+$('openFolder').addEventListener('click', () => api('POST', '/api/open', { target: 'folder' }))
+
+function setRunning(on) {
+  running = on
+  $('form').disabled = on
+  $('start').disabled = on
+  $('stop').disabled = !on
+  $('status').textContent = on ? 'Searching' : 'Idle'
+  $('status').classList.toggle('running', on)
+}
+
+function resetRunView() {
+  for (const id of ['matches', 'rejected', 'log']) $(id).replaceChildren()
+  $('cMatches').textContent = $('cRejected').textContent = ''
+  $('banner').classList.remove('show')
+}
+
+const fmt = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` }
+
+function showStats(s) {
+  lastStats = s
+  $('tMatches').textContent = s.matches
+  $('tRejected').textContent = s.rejected
+  $('tSkipped').textContent = s.skippedByTitle
+  $('tRequests').textContent = s.requests
+  $('tBlocked').textContent = s.blocked
+  $('tPace').textContent = s.paceSeconds.toFixed(1)
+  $('searches').textContent = `${s.tasksDone} / ${s.tasksTotal} searches`
+  $('now').textContent = s.current
+  tick()
+}
+function tick() {
+  const s = lastStats
+  if (!s) return
+  const total = s.deadline - s.startedAt
+  const elapsed = Math.min(total, Date.now() - s.startedAt)
+  const pct = Math.max(s.tasksDone / Math.max(1, s.tasksTotal), elapsed / total)
+  $('bar').style.width = (running ? Math.min(100, pct * 100) : 100) + '%'
+  $('elapsed').textContent = running ? `${fmt(elapsed)} elapsed · ${fmt(total - elapsed)} left at most` : 'Finished'
+}
+setInterval(() => running && tick(), 1000)
+
+function jobRow(job) {
+  const open = el('button', { className: 'link', type: 'button', textContent: job.title, title: 'Open on LinkedIn' })
+  open.addEventListener('click', () => api('POST', '/api/open', { target: 'job', id: job.id }))
+  const tags = el('div', { className: 'tags' })
+  if (job.status === 'rejected') tags.textContent = job.reason
+  else {
+    tags.append((job.matched || []).join(' · '))
+    for (const f of job.flags || []) tags.append(' ', el('em', { textContent: '⚠ ' + f }))
+  }
+  return el('div', { className: 'job' + (job.status === 'rejected' ? ' rejected' : '') },
+    el('div', { className: 'score', textContent: job.score ?? '–' }),
+    el('div', {}, open, el('div', { className: 'meta', textContent: [job.company, job.location, job.postedAt && 'posted ' + job.postedAt].filter(Boolean).join(' · ') }), tags))
+}
+
+function addJob(job) {
+  const list = $(job.status === 'rejected' ? 'rejected' : 'matches')
+  list.querySelector('.empty')?.remove()
+  const row = jobRow(job)
+  if (job.status === 'rejected') list.prepend(row)
+  else {
+    const after = [...list.children].find((c) => Number(c.querySelector('.score').textContent) < job.score)
+    list.insertBefore(row, after || null)
+  }
+  $('cMatches').textContent = $('matches').querySelectorAll('.job').length || ''
+  $('cRejected').textContent = $('rejected').querySelectorAll('.job').length || ''
+}
+
+function addLog(level, text) {
+  const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+  $('log').prepend(el('div', { className: level, textContent: `${time}  ${text}` }))
+}
+
+function showDone(s) {
+  $('bannerText').textContent = s.listed
+    ? `${s.listed} jobs written to JobSearchResult/${s.fileName} (${s.reason}).` + (s.waiting ? ` ${s.waiting} more good matches wait for the next run.` : '')
+    : `No new matching jobs this time (${s.reason}), so no file was written.`
+  $('openFile').hidden = !s.listed
+  $('banner').classList.add('show')
+}
+
+document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('on', x === b))
+  for (const id of ['matches', 'rejected', 'log']) $(id).hidden = id !== b.dataset.tab
+}))
+
+function connect() {
+  const es = new EventSource('/api/events?t=' + TOKEN)
+  let first = true
+  es.onmessage = (m) => {
+    const e = JSON.parse(m.data)
+    if (first) { first = false; resetRunView() }
+    if (e.type === 'state') setRunning(e.running)
+    else if (e.type === 'progress') showStats(e.stats)
+    else if (e.type === 'job') addJob(e.job)
+    else if (e.type === 'log') addLog(e.level, e.text)
+    else if (e.type === 'done') { showStats(e.summary); showDone({ ...e.summary, listed: e.summary.listed.length }) }
+  }
+}
+
+// ---------- first-run intro ----------
+
+let introSeen = true
+$('howBtn').addEventListener('click', () => $('intro').showModal())
+$('introOk').addEventListener('click', () => $('intro').close())
+$('intro').addEventListener('close', () => {
+  if (introSeen) return
+  introSeen = true
+  api('POST', '/api/intro-seen').catch(() => {})
+})
+
+api('GET', '/api/state').then((state) => {
+  catalog = state.catalog
+  settings = state.settings
+  renderForm()
+  renderPlan()
+  $('problem').textContent = state.problem || ''
+  setRunning(state.running)
+  if (state.stats) showStats(state.stats)
+  if (!state.introSeen) { introSeen = false; $('intro').showModal() }
+  connect()
+}).catch((e) => ($('problem').textContent = 'Could not reach the app: ' + e.message))
+</script>
+</body>
+</html>
