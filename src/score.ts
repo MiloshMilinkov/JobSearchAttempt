@@ -64,6 +64,30 @@ export function titleHasWords(title: string, words: string[]): boolean {
   )
 }
 
+/** Title words that give away the language of a job post, with the languages they occur in. */
+const TITLE_LANGUAGES: { languages: string[]; pattern: RegExp }[] = [
+  { languages: ['fr'], pattern: /\bd[ée]velopp?eu(r|se)|\bing[ée]nieure?\b|\b[hf]\s*\/\s*[hf]\b|\bconfirm[ée]|\balternan(ce|t)\b/i },
+  { languages: ['es'], pattern: /\bdesarrollador|\bingenier[oa]\b/i },
+  { languages: ['pt'], pattern: /\bdesenvolvedor|\bengenheir[oa]\b/i },
+  { languages: ['it'], pattern: /\bsviluppat(ore|rice)\b|\bingegnere\b|\bprogrammatore\b/i },
+  { languages: ['es', 'pt'], pattern: /\bprogramador|\bespecialista\b/i },
+  { languages: ['es', 'pt', 'it'], pattern: /\banalista\b/i },
+  { languages: ['de'], pattern: /entwickler/i },
+  { languages: ['nl'], pattern: /\bontwikkelaar\b/i },
+  { languages: ['fr', 'nl'], pattern: /\bprogrammeur\b/i },
+  { languages: ['pl'], pattern: /\bprogramista\b|\bin[żz]ynier\b/i },
+]
+
+/**
+ * True when a title alone suggests the job is worth one of the few requests
+ * LinkedIn allows: it fits a chosen job title and is not written in a language
+ * the user doesn't read. The others are read last, not rejected.
+ */
+export function looksPromising(title: string, config: RunConfig): boolean {
+  if (!config.titleKeys.some((words) => titleHasWords(title, words))) return false
+  return !TITLE_LANGUAGES.some((t) => !t.languages.some((l) => config.allowedLanguages.includes(l)) && t.pattern.test(title))
+}
+
 /** Scores a job against the user's choices and decides whether it may be listed. */
 export function evaluate(card: JobCard, detail: JobDetail, search: Search, config: RunConfig): Evaluation {
   const matched: string[] = []

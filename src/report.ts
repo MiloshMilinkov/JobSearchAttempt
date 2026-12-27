@@ -15,7 +15,7 @@ export function renderReport(date: string, jobs: StoredJob[], regions: string[],
     `# LinkedIn Easy Apply jobs, ${date}`,
     '',
     jobs.length
-      ? `${jobs.length} new jobs (${counts.join(' · ')}). None of them was in an earlier file.`
+      ? `${jobs.length} new ${jobs.length === 1 ? 'job' : 'jobs'} (${counts.join(' · ')}). None of them was in an earlier file.`
       : 'No new matching jobs this time.',
     '',
     `Tick a box (\`- [x]\`) when you apply. The next run records it (applied so far: ${appliedCount}).`,

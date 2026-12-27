@@ -12,8 +12,9 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import type { AddressInfo } from 'node:net'
 import { join } from 'node:path'
 import { runSearch, type RunEvent, type RunStats, type RunSummary } from './engine.ts'
+import { jobUrl } from './linkedin.ts'
 import { DATA_DIR, loadBaseConfig, PATHS, readAppFile, SETTINGS_FILE } from './paths.ts'
-import { loadSettings, normalizeSettings, saveSettings, settingsProblem, toRunConfig } from './settings.ts'
+import { LIST_LIMITS, loadSettings, normalizeSettings, NUMBER_LIMITS, saveSettings, settingsProblem, toRunConfig } from './settings.ts'
 
 const LOG_FILE = join(DATA_DIR, 'app.log')
 const INSTANCE_FILE = join(DATA_DIR, 'app.json')
@@ -83,11 +84,15 @@ let introSeen = (() => {
 let run: { controller: AbortController; done: Promise<RunSummary> } | undefined
 let stats: RunStats | undefined
 let lastSummary: RunSummary | undefined
+/** Why the last run broke off without a result, if it did. */
+let runError: string | undefined
 /** Events of the current or last run, replayed to a page that (re)connects. */
 let history: RunEvent[] = []
 const clients = new Set<ServerResponse>()
 
-function broadcast(event: RunEvent | { type: 'state'; running: boolean }): void {
+const stateEvent = (running = !!run) => ({ type: 'state' as const, running, error: runError })
+
+function broadcast(event: RunEvent | ReturnType<typeof stateEvent>): void {
   if (event.type !== 'state' && event.type !== 'progress') {
     history.push(event)
     if (history.length > 2000) history = history.filter((e, i) => e.type === 'job' || i > history.length - 1000)
@@ -99,10 +104,14 @@ function broadcast(event: RunEvent | { type: 'state'; running: boolean }): void 
 function startRun(): string | undefined {
   if (run) return 'A search is already running.'
   const problem = settingsProblem(settings)
-  if (problem) return problem
+  if (problem) return problem.text
   const controller = new AbortController()
   history = []
   lastSummary = undefined
+  runError = undefined
+  stats = undefined
+  // Announced first: the page clears its lists on it, and runSearch emits events before it returns.
+  broadcast(stateEvent(true))
   const done = runSearch(toRunConfig(base, settings), PATHS, {
     signal: controller.signal,
     onEvent: (e) => {
@@ -112,15 +121,15 @@ function startRun(): string | undefined {
     },
   })
   run = { controller, done }
-  broadcast({ type: 'state', running: true })
   done
     .catch((err) => {
       logError('run', err)
-      broadcast({ type: 'log', level: 'error', text: `The search failed: ${(err as Error).message}` })
+      runError = (err as Error).message
+      broadcast({ type: 'log', level: 'error', text: `The search failed: ${runError}` })
     })
     .finally(() => {
       run = undefined
-      broadcast({ type: 'state', running: false })
+      broadcast(stateEvent())
     })
   return undefined
 }
@@ -155,6 +164,8 @@ const catalog = () => ({
   levels: base.levels.map(({ id, label }) => ({ id, label })),
   languages: base.languages,
   presets: base.presets ?? [],
+  limits: LIST_LIMITS,
+  ranges: NUMBER_LIMITS,
   defaults: normalizeSettings(base.defaults, base),
 })
 
@@ -215,17 +226,18 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
       const file = lastSummary?.filePath
       if (body.target === 'folder') {
         mkdirSync(PATHS.resultsDir, { recursive: true })
-        spawn('explorer.exe', file ? [`/select,${file}`] : [PATHS.resultsDir], { stdio: 'ignore', detached: true }).unref()
-      } else if (body.target === 'file' && file) openExternal(file)
-      else if (body.target === 'job' && /^\d{6,}$/.test(body.id ?? '')) openExternal(`https://www.linkedin.com/jobs/view/${body.id}/`)
+        spawn('explorer.exe', file && existsSync(file) ? [`/select,${file}`] : [PATHS.resultsDir], { stdio: 'ignore', detached: true }).unref()
+      } else if (body.target === 'file' && file) {
+        if (!existsSync(file)) return json(res, 404, { error: 'The result file was moved or deleted.' })
+        openExternal(file)
+      } else if (body.target === 'job' && /^\d{6,}$/.test(body.id ?? '')) openExternal(jobUrl(body.id!))
       else return json(res, 400, { error: 'nothing to open' })
       return json(res, 200, { ok: true })
     }
     case 'GET /api/events': {
       res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive' })
-      for (const e of history) res.write(`data: ${JSON.stringify(e)}\n\n`)
-      if (stats) res.write(`data: ${JSON.stringify({ type: 'progress', stats })}\n\n`)
-      res.write(`data: ${JSON.stringify({ type: 'state', running: !!run })}\n\n`)
+      const replay = [stateEvent(), ...history, ...(stats ? [{ type: 'progress', stats }] : [])]
+      res.write(replay.map((e) => `data: ${JSON.stringify(e)}\n\n`).join(''))
       clients.add(res)
       clearTimeout(idleTimer)
       req.on('close', () => {

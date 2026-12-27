@@ -14,7 +14,7 @@ const base = loadBaseConfig()
 const settings = loadSettings(SETTINGS_FILE, base)
 const problem = settingsProblem(settings)
 if (problem) {
-  console.error(problem)
+  console.error(problem.text)
   process.exit(1)
 }
 const config = toRunConfig(base, settings)

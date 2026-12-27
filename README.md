@@ -21,14 +21,14 @@ You need Windows 10 or 11. The window uses Microsoft Edge, which is already part
 
 Work down the left side of the window:
 
-1. **Job titles to search for.** Click a preset (Programmer, .NET, QA, DevOps, Data, AI and more) to fill sections 1–3 in one go, or pick titles from the dropdown or type your own. Each title is one LinkedIn search.
+1. **Job titles to search for.** Click a preset (Programmer, .NET, QA, DevOps, Data, AI and more) to fill sections 1–3 in one go, or pick titles from the list or type your own. Each title is one LinkedIn search.
 2. **What you bring.** Your skills (C#, React, SQL, Selenium…) and nice-to-have topics (an industry, AI tools…). Jobs that mention them score higher.
 3. **What to leave out.** Words that skip a job by its title (e.g. *Manager*, *Java*), and topics that lower its score.
 4. **Seniority:** junior, mid or senior.
 5. **Locations.** Type a city, country or region as you would on LinkedIn (*Berlin, Germany*, *European Union*, *Worldwide*…). For each one choose on-site, hybrid or remote, and a **share**: how much of the search time and of the result list it gets. Tick *flag jobs that need local residency* for places where you would need a work permit.
 6. **Limits:** how recent the jobs must be, how many to keep, how long to search, the minimum score and the languages you read.
 
-Then press **Start search**. You see the progress, every good match as it is found, the jobs that were rejected and why, and an activity log. **Stop and save** ends early and still saves what was found. Your choices are remembered for next time. Closing the window closes the app.
+Then press **Start search**. You see the progress, every good match as it is found, the jobs that were rejected and why, and an activity log. The taskbar shows how many matches there are so far, so you can do something else meanwhile. **Stop and save** ends early and still saves what was found. Your choices are remembered for next time. Closing the window closes the app.
 
 ### Your results
 
@@ -38,7 +38,7 @@ Then press **Start search**. You see the progress, every good match as it is fou
 
 ### Good to know
 
-- LinkedIn slows down tools that ask too often, so the app waits a few seconds between requests. Expect roughly 10 jobs read per 10 minutes. Longer time limits find more.
+- LinkedIn slows down tools that ask too often, so the app waits a few seconds between requests. Expect roughly 10 jobs read per 10 minutes. Longer time limits find more. To make the most of that, jobs whose title fits yours are read first, and the rest (or titles in a language you didn't pick) only when every search is done.
 - Everything stays on your computer: your choices and history are in the `data` folder next to the app. The only thing sent out is the public job search requests to LinkedIn.
 - To start fresh, close the app and delete the `data` folder.
 
@@ -55,7 +55,7 @@ npm run build:exe  # JobSearch.exe (Node single executable, ~95 MB because it ca
 
 Pushing a tag like `v1.0.0` builds the exe on GitHub and publishes it as a release (`.github/workflows/release.yml`).
 
-How it works: it calls LinkedIn's public job search pages with the Easy Apply filter for every job title × location, skips titles with excluded words or another seniority level, opens each remaining job, checks Easy Apply, seniority, years of experience asked and language, and scores it from your choices. [`config.json`](config.json) holds only neutral lists (job titles, skills, locations) and scoring weights. The app is a local server on `127.0.0.1` shown in an Edge app window; it accepts requests only from this computer and only with a random token made at each launch.
+How it works: it calls LinkedIn's public job search pages with the Easy Apply filter for every job title × location, skips titles with excluded words or another seniority level, opens the remaining jobs (the most promising titles first), checks Easy Apply, seniority, years of experience asked and language, and scores it from your choices. [`config.json`](config.json) holds only neutral lists (job titles, skills, locations) and scoring weights. The app is a local server on `127.0.0.1` shown in an Edge app window; it accepts requests only from this computer and only with a random token made at each launch.
 
 ## How it was built
 

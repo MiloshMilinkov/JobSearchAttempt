@@ -1,15 +1,19 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { writeFileSafely } from './files.ts'
 import type { Store, StoredJob } from './types.ts'
 
 export function loadStore(path: string): Store {
   if (!existsSync(path)) return { version: 1, jobs: {} }
-  return JSON.parse(readFileSync(path, 'utf8')) as Store
+  try {
+    return JSON.parse(readFileSync(path, 'utf8')) as Store
+  } catch (cause) {
+    throw new Error(`The job history file is damaged: ${path}. Rename or delete it to start with an empty history.`, { cause })
+  }
 }
 
 export function saveStore(path: string, store: Store): void {
-  mkdirSync(dirname(path), { recursive: true })
-  writeFileSync(path, JSON.stringify(store, null, 1) + '\n')
+  writeFileSafely(path, JSON.stringify(store, null, 1) + '\n')
 }
 
 const JOB_ID = /linkedin\.com\/(?:comm\/)?jobs\/view\/(?:[^/\s)?]*-)?(\d{6,})|currentJobId=(\d{6,})|^\s*(\d{6,})\s*$/

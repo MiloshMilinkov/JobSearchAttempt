@@ -7,7 +7,7 @@ import { base, runConfig } from './helpers.ts'
 test('the shipped defaults hold no personal profile', () => {
   const d = base.defaults
   assert.deepEqual([d.titles, d.skills, d.bonus, d.skipTitleWords, d.avoid, d.locations], [[], [], [], [], [], []])
-  assert.match(settingsProblem(normalizeSettings(d, base)) ?? '', /job title/)
+  assert.equal(settingsProblem(normalizeSettings(d, base))?.field, 'titles')
 })
 
 test('normalizeSettings trims, de-duplicates, clamps and drops junk', () => {
@@ -33,8 +33,10 @@ test('normalizeSettings trims, de-duplicates, clamps and drops junk', () => {
 test('settingsProblem explains what is missing', () => {
   const ok = normalizeSettings({ ...base.defaults, titles: ['QA Engineer'], locations: [{ name: 'Worldwide' }] }, base)
   assert.equal(settingsProblem(ok), undefined)
-  assert.match(settingsProblem({ ...ok, locations: ok.locations.map((l) => ({ ...l, share: 0 })) }) ?? '', /location/)
-  assert.match(settingsProblem({ ...ok, levels: [] }) ?? '', /seniority/)
+  assert.deepEqual(settingsProblem({ ...ok, locations: [] }), { field: 'locations', text: 'Add at least one location.' })
+  assert.match(settingsProblem({ ...ok, locations: ok.locations.map((l) => ({ ...l, share: 0 })) })?.text ?? '', /share above 0%/)
+  assert.equal(settingsProblem({ ...ok, levels: [] })?.field, 'levels')
+  assert.equal(settingsProblem({ ...ok, languages: [] })?.field, 'languages')
 })
 
 test('termPattern matches whole words, including C#, C++ and .NET', () => {

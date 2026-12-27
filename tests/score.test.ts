@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { detectLanguage, evaluate, titleExclusion, titleHasWords, yearsRequired } from '../src/score.ts'
+import { detectLanguage, evaluate, looksPromising, titleExclusion, titleHasWords, yearsRequired } from '../src/score.ts'
 import { titleKeyWords } from '../src/settings.ts'
 import type { JobCard, JobDetail, Search } from '../src/types.ts'
 import { runConfig } from './helpers.ts'
@@ -108,4 +108,17 @@ test('short title keys accept a glued "JS" and ignore filler words', () => {
   assert.equal(titleHasWords('Vue.js Developer', titleKeyWords('Vue.js Developer')), true)
   assert.deepEqual(titleKeyWords('Ruby on Rails Developer'), ['ruby', 'rails'])
   assert.equal(titleHasWords('Ruby / Rails Developer', titleKeyWords('Ruby on Rails Developer')), true)
+})
+
+test('looksPromising wants a chosen job title in a language the user reads', () => {
+  assert.ok(looksPromising('.NET Developer', config))
+  assert.ok(looksPromising('Fullstack Developer (m/f/d)', config))
+  assert.ok(!looksPromising('Marketing Specialist', config))
+  assert.ok(!looksPromising('Développeur .NET', config))
+  assert.ok(!looksPromising('.NET Developer H/F', config))
+  assert.ok(!looksPromising('Softwareentwickler .NET', config))
+  assert.ok(looksPromising('Développeur .NET H/F', runConfig({ languages: ['fr'] })))
+  // "Programador" is both Spanish and Portuguese: reading either is enough.
+  assert.ok(looksPromising('Programador .NET', runConfig({ languages: ['pt'] })))
+  assert.ok(!looksPromising('Programador .NET', config))
 })
