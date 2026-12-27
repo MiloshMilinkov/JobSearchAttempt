@@ -58,3 +58,18 @@ test('parseJobDetail marks company-site applications as not Easy Apply', () => {
   assert.equal(parseJobDetail(detail('public_jobs_apply-link-offsite_sign-up-modal')).easyApply, false)
   assert.equal(parseJobDetail('<div></div>').easyApply, undefined)
 })
+
+test('messy HTML: entities, comments, nested blocks, other urns and unclosed tags', () => {
+  const cards = parseSearchCards(
+    card('111111111', 'C#/.NET &lt;Dev&gt; <!-- hidden --> &amp; <i>more</i>') +
+      card('not-a-number', 'Bad id') +
+      card('222222222', '') +
+      '<div data-entity-urn="urn:li:company:5">x</div>' +
+      '<div data-entity-urn="urn:li:jobPosting:333333333"><h3 class="big base-search-card__title">Unclosed',
+  )
+  assert.deepEqual(cards.map((c) => [c.id, c.title]), [['111111111', 'C#/.NET <Dev> & more'], ['333333333', 'Unclosed']])
+  assert.equal(cards[1]?.postedAt, undefined)
+
+  const d = parseJobDetail('<div class="show-more-less-html__markup"><p>One<br>Two</p><ul><li>A&nbsp;&nbsp;<b>b</b></li></ul></div><div class="show-more-less-html__markup">Second</div>')
+  assert.equal(d.description, 'One\nTwo\nA b')
+})
