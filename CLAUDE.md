@@ -20,7 +20,7 @@ No linter. CI: `.github/workflows/ci.yml` calls the shared `node-ci.yml` (typech
 
 ## Stack
 
-Node 24, TypeScript run directly by Node's type stripping (no build step for dev). Runtime dependency: `cheerio` (imported as `cheerio/slim`, so the bundle has no undici). Dev: `esbuild`, `postject`, `typescript`. Because of type stripping: import local files with `.ts`, no enums, no parameter properties (`erasableSyntaxOnly`). The app entry must have no top-level await: esbuild bundles it to CommonJS for SEA.
+Node 24, TypeScript run directly by Node's type stripping (no build step for dev). Runtime dependencies: `htmlparser2` with `domutils` and `domhandler` (only `src/parse.ts` uses them; Cheerio was dropped because no release works with the patched `domutils` 4). Dev: `esbuild`, `postject`, `typescript`. Because of type stripping: import local files with `.ts`, no enums, no parameter properties (`erasableSyntaxOnly`). The app entry must have no top-level await: esbuild bundles it to CommonJS for SEA.
 
 ## Layout
 

@@ -1,47 +1,53 @@
-import * as cheerio from 'cheerio/slim'
+import { Text, type Element, type ParentNode } from 'domhandler'
+import { existsOne, findAll, findOne, prepend, textContent } from 'domutils'
+import { parseDocument } from 'htmlparser2'
 import type { JobCard, JobDetail } from './types.ts'
 
 const clean = (s: string) => s.replace(/\s+/g, ' ').trim()
 
+const hasClass = (name: string) => (el: Element) => (el.attribs.class ?? '').split(/\s+/).includes(name)
+const attrStarts = (name: string, prefix: string) => (el: Element) => (el.attribs[name] ?? '').startsWith(prefix)
+/** Text of everything with this class under a node. */
+const textOf = (root: ParentNode, className: string) => clean(textContent(findAll(hasClass(className), root)))
+
 /** Parses the HTML fragment returned by the public jobs search endpoint. */
 export function parseSearchCards(html: string): JobCard[] {
-  const $ = cheerio.load(html)
   const cards: JobCard[] = []
-  $('[data-entity-urn^="urn:li:jobPosting:"]').each((_, el) => {
-    const card = $(el)
-    const id = card.attr('data-entity-urn')!.split(':').pop()!
-    const title = clean(card.find('.base-search-card__title').text())
-    if (!/^\d+$/.test(id) || !title) return
+  for (const card of findAll(attrStarts('data-entity-urn', 'urn:li:jobPosting:'), parseDocument(html))) {
+    const id = card.attribs['data-entity-urn']!.split(':').pop()!
+    const title = textOf(card, 'base-search-card__title')
+    if (!/^\d+$/.test(id) || !title) continue
     cards.push({
       id,
       title,
-      company: clean(card.find('.base-search-card__subtitle').text()),
-      location: clean(card.find('.job-search-card__location').text()),
-      postedAt: card.find('time').attr('datetime') || undefined,
+      company: textOf(card, 'base-search-card__subtitle'),
+      location: textOf(card, 'job-search-card__location'),
+      postedAt: findOne((el) => el.name === 'time', card)?.attribs.datetime || undefined,
     })
-  })
+  }
   return cards
 }
 
+const BLOCKS = new Set(['br', 'p', 'li', 'div'])
+
 /** Parses the public job posting page. */
 export function parseJobDetail(html: string): JobDetail {
-  const $ = cheerio.load(html)
+  const page = parseDocument(html)
   const criteria = new Map<string, string>()
-  $('.description__job-criteria-item').each((_, el) => {
-    const key = clean($(el).find('.description__job-criteria-subheader').text())
-    const value = clean($(el).find('.description__job-criteria-text').text())
-    if (key) criteria.set(key, value)
-  })
+  for (const item of findAll(hasClass('description__job-criteria-item'), page)) {
+    const key = textOf(item, 'description__job-criteria-subheader')
+    if (key) criteria.set(key, textOf(item, 'description__job-criteria-text'))
+  }
 
   let easyApply: boolean | undefined
-  if ($('[data-tracking-control-name="public_jobs_apply-link-onsite"]').length) easyApply = true
-  else if ($('[data-tracking-control-name^="public_jobs_apply-link-offsite"]').length) easyApply = false
+  if (existsOne((el) => el.attribs['data-tracking-control-name'] === 'public_jobs_apply-link-onsite', page)) easyApply = true
+  else if (existsOne(attrStarts('data-tracking-control-name', 'public_jobs_apply-link-offsite'), page)) easyApply = false
 
   // Keep line breaks between blocks so the text stays readable for regexes.
-  const markup = $('.show-more-less-html__markup').first()
-  markup.find('br, p, li, div').before('\n')
+  const markup = findOne(hasClass('show-more-less-html__markup'), page)
+  if (markup) for (const block of findAll((el) => BLOCKS.has(el.name), markup)) prepend(block, new Text('\n'))
   return {
-    description: markup.text().replace(/[ \t ]+/g, ' ').replace(/\n\s*/g, '\n').trim(),
+    description: markup ? textContent(markup).replace(/[ \t\u00a0]+/g, ' ').replace(/\n\s*/g, '\n').trim() : '',
     seniority: criteria.get('Seniority level'),
     employmentType: criteria.get('Employment type'),
     easyApply,
